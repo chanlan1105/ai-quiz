@@ -97,7 +97,7 @@ Every house shape is placed by its left-middle point (the mux by `in0`). Shapes 
 
 **Logic gates.** Use `schemdraw.logic` (`And Or Not Nand Nor Xor Xnor Buf`) with `.scale(1.6).fill("#ffffff")`. A scaled gate is about 58 px tall, so 13 px text looks tiny beside it. Draw pin and signal names (A, B, S, C, carry, etc.) with `fk.text(..., size=22, mono=True)`, and keep 13 px for block diagrams. Keep the 0.2-unit gap between a label and its wire, and confirm in the preview that nothing clips at the left edge. Place a gate with `.at(point).anchor("in1")`. Gate anchors are `in1, in2, ... out`. Inverted inputs: `logic.And(inputnots=[1])`.
 
-**Timing diagrams.** Use `schemdraw.logic.TimingDiagram(wavejson, yheight=0.7, ygap=0.6, risetime=0.2, grid=False, namecolor=fk.INK)`. `risetime` is the horizontal run of every edge (clock and data alike), so raise it for gentler slopes and lower it for steeper ones. 0.2 is the house value.
+**Timing diagrams.** Use `schemdraw.logic.TimingDiagram(wavejson, yheight=0.7, ygap=0.6, risetime=0.4, grid=False, namecolor=fk.INK)`. `risetime` is the horizontal run of every edge (clock and data alike), so raise it for gentler slopes and lower it for steeper ones. 0.4 is the house value.
 - Wave characters: `0`/`1` low/high, `p`/`P` clock periods, `x` don't-care (hatched), `z` high-impedance, `3`..`9` data with text from `"data": [...]`, `.` extends the previous state, `=` an unfilled data box.
 - For valid data, use `3`. `save_figure` maps it to the blue register fill, and `4` to amber.
 - Every data block, `x` block and bus change has straight angled ends. schemdraw alone draws a curved end where data is followed by `z`, so `fk.setup()` patches that. Keep `fk.setup()` ahead of the `TimingDiagram`, and never hand-edit the curve.

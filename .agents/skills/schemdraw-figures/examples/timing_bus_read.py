@@ -17,7 +17,7 @@ import schemdraw.logic as logic  # noqa: E402
 
 fk.setup()
 
-YHEIGHT, HSCALE, RISE = 0.7, 2.4, 0.2
+YHEIGHT, HSCALE, RISE = 0.7, 2.4, 0.4
 CHAR = 2 * YHEIGHT * HSCALE     # width of one wave character
 
 waves = {
