@@ -43,7 +43,9 @@ Both documents use `fancyhdr` with the course title on the left (`\lhead`), the 
   - Solutions begin on a new page at the very end (`\newpage \section{Solutions}`), showing `\textbf{Question X:} Question text`, `(c) This is the correct answer`, and the explanation (if present).
 - **Long-answer questions (`tex/long_answer.tex` -> `tex/long_answer.pdf`)**:
   - Separate document formatted with `booktabs`/`tabularx` tables, `listings` code blocks, math, and figures.
-  - Solutions (when `--long-solutions` is provided) are appended on a new page at the very end.
+  - Each question (`## Question N ...`) starts on its own page (`\clearpage` before its heading), except the first, which shares page 1 with the intro and summary table.
+  - No horizontal rules are drawn; the `---` separators in `questions.md` are dropped.
+  - Solutions (when `--long-solutions` is provided) are appended on a new page at the very end. They are not split per question and keep the same heading flow, with horizontal rules also dropped.
 
 ### Figures
 

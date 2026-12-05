@@ -515,6 +515,10 @@ def prepare_figure_asset(img_rel_path: str, source_dir: Path, tex_dir: Path) -> 
 
     pdf_dest = figures_out / f"{src_path.stem}.pdf"
 
+    # Reuse a PDF converted on an earlier run, as long as it is not older than the SVG source
+    if pdf_dest.exists() and pdf_dest.stat().st_mtime >= src_path.stat().st_mtime:
+        return f"figures/{pdf_dest.name}"
+
     # Try available CLI converters (Inkscape or rsvg-convert)
     inkscape = shutil.which("inkscape")
     if inkscape:
@@ -536,6 +540,11 @@ def prepare_figure_asset(img_rel_path: str, source_dir: Path, tex_dir: Path) -> 
         if result.returncode == 0 and pdf_dest.exists():
             return f"figures/{pdf_dest.name}"
 
+    # No converter worked, so the caller will insert a placeholder box instead
+    print(
+        f"Warning: could not convert {src_path.name} to PDF (install Inkscape or rsvg-convert, "
+        f"or place {src_path.stem}.pdf in {figures_out}). Using a placeholder.",
+    )
     return None
 
 
@@ -596,9 +605,18 @@ def convert_markdown_table(table_lines: list[str]) -> list[str]:
     return out
 
 
-def convert_markdown_body(md_text: str, source_dir: Path, tex_dir: Path, is_solutions: bool = False) -> list[str]:
+def convert_markdown_body(
+    md_text: str,
+    source_dir: Path,
+    tex_dir: Path,
+    is_solutions: bool = False,
+    page_break_per_question: bool = False,
+) -> list[str]:
     """
     Converts a Markdown document body (questions or solutions) into LaTeX lines.
+
+    Horizontal rules (``---``) are dropped; they are only used as separators between
+    questions in these generated files.
 
     Parameters
     ----------
@@ -610,6 +628,9 @@ def convert_markdown_body(md_text: str, source_dir: Path, tex_dir: Path, is_solu
         Output ``tex/`` directory.
     is_solutions : bool, optional
         Whether this document is the solutions section, by default False.
+    page_break_per_question : bool, optional
+        Whether each ``## Question ...`` heading after the first starts on a new page, by default False.
+        The first question follows any preceding intro text on the same page.
 
     Returns
     -------
@@ -621,6 +642,8 @@ def convert_markdown_body(md_text: str, source_dir: Path, tex_dir: Path, is_solu
     idx = 0
     in_itemize = False
     in_enumerate = False
+    # The first question shares page 1 with the document intro, so only later questions break.
+    question_seen = False
 
     def _close_lists() -> None:
         nonlocal in_itemize, in_enumerate
@@ -670,7 +693,12 @@ def convert_markdown_body(md_text: str, source_dir: Path, tex_dir: Path, is_solu
 
         if stripped.startswith("## "):
             _close_lists()
-            heading = convert_inline_markdown(stripped[3:].strip())
+            raw_heading = stripped[3:].strip()
+            heading = convert_inline_markdown(raw_heading)
+            if raw_heading.startswith("Question"):
+                if page_break_per_question and question_seen:
+                    out.append(r"\clearpage")
+                question_seen = True
             out.append(r"\needspace{6\baselineskip}")
             out.append(rf"\subsection*{{{heading}}}")
             idx += 1
@@ -684,10 +712,9 @@ def convert_markdown_body(md_text: str, source_dir: Path, tex_dir: Path, is_solu
             idx += 1
             continue
 
-        # --- Horizontal rules ----------------------------------------------------------
+        # --- Horizontal rules (dropped: no lines between questions) --------------------
         if re.fullmatch(r"-{3,}", stripped):
             _close_lists()
-            out.append(r"\vspace{0.5em}\hrule\vspace{0.5em}")
             idx += 1
             continue
 
@@ -796,7 +823,15 @@ def generate_long_answer_latex(
     lines: list[str] = [build_preamble(config, include_tables_and_code=True)]
 
     q_text = questions_path.read_text(encoding="utf-8")
-    lines.extend(convert_markdown_body(q_text, questions_path.parent, config.output_dir, is_solutions=False))
+    lines.extend(
+        convert_markdown_body(
+            q_text,
+            questions_path.parent,
+            config.output_dir,
+            is_solutions=False,
+            page_break_per_question=True,
+        )
+    )
 
     if solutions_path is not None and solutions_path.exists():
         lines.append("")
