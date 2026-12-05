@@ -1,6 +1,6 @@
 ---
 name: long-answer-questions
-description: Write long-answer (multi-part, analysis-style) practice or exam questions with worked solutions from the course content of any undergraduate computer or electrical engineering course — circuits and electronics, signals and systems, physics and electromagnetics, digital logic and computer architecture, embedded systems, software and algorithms, networks, or engineering design. Covers choosing topics, building each question around one scenario, phrasing parts, not giving away answers or stating fundamentals students must know, deciding when a figure is warranted, marking open-ended design questions, and the questions.md / solutions.md format. Use when asked to create, extend, review or de-hint long-answer, short-answer-with-working, or problem-set questions from lecture notes, slides or textbook chapters.
+description: Write long-answer (multi-part, analysis-style) practice or exam questions with worked solutions from the course content of any undergraduate computer or electrical engineering course. Use on invocation only.
 ---
 
 # Long-answer questions from course content
@@ -168,16 +168,6 @@ Alt text and captions follow the same rule: describe what is drawn, never why it
 ```markdown
 # <COURSE> — Long-Answer Practice Questions
 
-These questions are based on Lectures A–B. Each one gives you a figure or a scenario and asks you to reason about **why** the system behaves as it does. Where a question states an assumption, use it, even if another textbook uses a different convention.
-
-Worked solutions are in [solutions.md](solutions.md).
-
-| # | Topic | Lectures | Marks |
-|---|---|---|---|
-| 1 | <neutral topic title> | 2–3 | 16 |
-
----
-
 ## Question 1 — <Neutral topic title> (16 marks)
 
 <Scenario: one or two short paragraphs with the specific facts and any genuine assumptions.>
@@ -193,6 +183,9 @@ Worked solutions are in [solutions.md](solutions.md).
   2. <Sub-task.>
 
 ---
+
+## Question 2 — <Neutral topic title> (14 marks)
+...
 ```
 
 Use whatever unit the course is organized by (lectures, chapters, modules, weeks) in the intro and the overview table. `solutions.md` mirrors the structure (§7).
